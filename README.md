@@ -18,7 +18,6 @@
 [![Demonstração Web](https://img.shields.io/badge/Termprism_Web-Demo%20%7C%20Wiki%20%7C%20Web%20%7C%20Simulador-0a0a0f?style=flat-square&logo=webassembly&logoColor=00ffcc)](https://termprism.web.app/simulador.html)
 [![Plataformas](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Android%20%7C%20Windows%20%7C%20WASM-brightgreen?style=flat-square)](#-instalação-oficial-pré-compilada)
 [![Testes CI](https://img.shields.io/github/actions/workflow/status/inrryoff/Termprism/tests.yml?branch=main&label=CI%20tests&style=flat-square)](https://github.com/inrryoff/Termprism/actions/workflows/tests.yml)
-[![Deploy Firebase](https://img.shields.io/github/actions/workflow/status/inrryoff/Termprism-site/firebase-hosting.yml?branch=main&label=firebase%20hosting&style=flat-square)](https://github.com/inrryoff/Termprism-site/actions/workflows/firebase-hosting.yml)
 [![Licença](https://img.shields.io/badge/license-GPL%20v3-blue?style=flat-square)](./LICENSE)
 [![Patrocinadores](https://img.shields.io/endpoint?url=https%3A%2F%2Ftermprism.web.app%2Fsponsors-badge.json&style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/inrryoff)
 
