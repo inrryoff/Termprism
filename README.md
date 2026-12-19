@@ -237,12 +237,12 @@ Todos os 61 GIFs abaixo foram renderizados quadro a quadro diretamente pelo moto
 
 ## 🆕 Novidades da v3.0.6-STABLE
 
-- **Site estático e URLs limpas** — Novo pipeline de build em Python (`build_site.py` e `serve_site.py`) que transpila Markdown em HTML estático, com suporte a rotas sem `.html`.
-- **Performance, assets e segurança** — Centralização de mídia em subdomínio dedicado, novos visuais em WebP, políticas de cache otimizadas e `Content-Security-Policy` refinada.
-- **Galeria mais leve sem Firebase** — Remoção das dependências e regras do Firestore/Storage, tornando a galeria totalmente estática e desacoplada de backend.
-- **UI, UX e acessibilidade** — Redesenho de cabeçalho e rodapé, melhorias no menu móvel e botões de cópia de código, além de ajustes semânticos em todo o site.
-- **Documentação e suporte a IA** — Adição do Guia do Site, criação do `llms.txt` para assistentes de IA e atualização do `CONTRIBUTING.md` e `README.md`.
-- **Automação e fluxos no GitHub** — Suporte a GitHub Apps nos workflows de CI/CD, novas tags de controle de release, patrocínio (`FUNDING.yml`) e ajustes nos templates de issues.
+- **Infraestrutura de Site Estático** — migração para um sistema de build em Python que transpilas Markdown para HTML puro, eliminando processamento no cliente.
+- **Automação de Workflows** — integração com GitHub Apps e novos scripts para gerenciamento automático de patrocinadores, releases e identidades de bot.
+- **Otimização de Assets e Performance** — centralização de recursos em subdomínio dedicado e implementação de políticas de cache e segurança (CSP) aprimoradas.
+- **Refatoração de UI/UX** — redesenho do cabeçalho e rodapé, melhorias na acessibilidade semântica e suporte a URLs limpas via redirecionamentos automáticos.
+- **Simplificação de Dependências** — remoção de acoplamento com Firebase Firestore e regras de backend em favor de uma arquitetura estática mais leve e segura.
+- **Documentação e IA** — introdução de guia técnico de arquitetura e do arquivo `llms.txt` para fornecer contexto estruturado a assistentes de inteligência artificial.
 
 ---
 
