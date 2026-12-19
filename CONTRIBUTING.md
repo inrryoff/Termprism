@@ -106,7 +106,7 @@ O Termprism funciona como uma **engine de renderização procedural 2D para term
    - `RenderPool` divide quadros grandes (`>= 64` linhas no modo buffered, ou lotes de `>= 48` linhas e `>= 2048` chars no modo `-L`, ou qualquer entrada com `-j <N>`) em fatias paralelas (`SliceBuf`) despachadas via `writev()` (POSIX) / `termprism_write_all_fd()` (Windows).
    - O cache `last_r/g/b` omite escapes `\033[38;2;...m` redundantes e converte bytes RGB via `fast_u8_to_ascii()` sem `snprintf`.
 5. **Motor de Revelação (`RevealEngine`) + Ponte WebAssembly:**
-   Os 14 efeitos de revelação (`waves` .. `vhstape`) operam em uma grade `RevealEngine` determinística dirigida por tempo virtual monotônico (`reveal_virtual_ms()`), suportando loop contínuo (`-wr`) e troca aleatória (`-R`), compilada também em `Termprism_site/wasm/` via Emscripten com fallback JS Q16.16 em `Termprism_site/engine.js`.
+   Os 14 efeitos de revelação (`waves` .. `vhstape`) operam em uma grade `RevealEngine` determinística dirigida por tempo virtual monotônico (`reveal_virtual_ms()`), suportando loop contínuo (`-wr`) e troca aleatória (`-R`), compilada também em `Termprism_site/wasm/` via Emscripten com fallback JS Q16.16 em `Termprism-site/Termprism_site/engine.js`.
 
 ### Estrutura Completa de Arquivos
 
@@ -114,10 +114,6 @@ A árvore abaixo reflete exatamente os arquivos versionados no repositório:
 
 ```text
 Termprism/
-├── assets/
-│   ├── gifs/                         # Suíte de 64 GIFs (showcases, 31 presets, 14 reveals, 16 modos)
-│   └── imgs/
-│       └── termprism-ico.png         # Ícone oficial exibido no README e no site
 ├── banner.txt                        # Banner ASCII usado em demos e testes de integração
 ├── CHANGELOG.md                      # Histórico técnico das versões publicadas
 ├── CONTRIBUTING.md                   # Este guia (contribuição, arquitetura, funções e API C)
@@ -125,34 +121,26 @@ Termprism/
 ├── Makefile                          # Alvos native, release, test, sanitize, fuzz, calc, wasm, zig e android
 ├── README.md                         # Documentação principal voltada ao usuário final
 ├── build.sh                          # Script interativo e de CI (--test, --native, --wasm, --zig-all, --android, --all)
-├── firebase.json                     # Configuração do Firebase Hosting (Termprism_site, headers e cache)
-├── firebase.assets.json              #
-├── .firebaserc                       # Vinculação com o projeto Firebase "termprism"
 ├── .gitignore                        # Exclusões de builds, zips, wasm compilado e temporários
 ├── .github/
+│   ├── FUNDING.yml                   # Atalho do botão Sponsor no repositório
 │   ├── ISSUE_TEMPLATE/
+│   │   ├── config.yml                # Configuração de templates de issues
 │   │   ├── bug_report.yml            # Formulário estruturado para reporte de bugs
 │   │   └── feature_request.yml       # Formulário para sugestões de presets, shaders e melhorias
 │   └── workflows/
 │       ├── tests.yml                 # CI multiplataforma (Linux/Windows/macOS), sanitize, Android NDK e libFuzzer
 │       ├── release.yml               # Build de 11 pacotes multiplataforma + SHA256SUMS + GitHub Release
 │       ├── beta-release.yml          # Pipeline automatizada de builds e notas beta
-│       ├── bot.yml                   # Automação de CHANGELOG/README/release notes (GitHub Models + Gemini)
-│       └── firebase-hosting.yml      # Deploy automático de Termprism_site/ para termprism.web.app
+│       └── bot.yml                   # Automação de CHANGELOG/README/release notes (GitHub Models + Gemini)
 ├── scripts/
 │   ├── resolve_version.sh            # Cálculo dinâmico SemVer (beta / STABLE) a partir do histórico Git
 │   └── update_readme_release.py      # Atualização automatizada de CHANGELOG.md, README.md e release notes
-│   ├── build_site.py                 # Compila Markdown para HTML facil
-│   ├── serve_site.py                 # Inicia o servidor local para testes
-├── MD_to_html/
-│   ├── pages/
-│   │   ├── guia.md                  # guia de como compilar o markdown para HTML
-│   ├── layout.html                   # layout base para o site compilado partir de markdown
 ├── src/
 │   ├── main.c                        # Entrypoint do CLI nativo, orquestração e lifecycle
 │   ├── main_wasm.c                   # Ponte Emscripten (HTML/ANSI/RGBA, cache de frame e RevealEngine)
 │   ├── headers/                      # Contratos públicos e internos (.h)
-│   │   ├── termprism.h               # Cabeçalho guarda-chuva da biblioteca (inclui os 11 módulos abaixo)
+│   │   ├── termprism.h               # Cabeçalho guarda-chuva da biblioteca (inclui os 12 módulos abaixo)
 │   │   ├── cli.h                     # Parser de flags CLI e g_max_lines_limit
 │   │   ├── math_fixed.h              # Macros Q16.16, LUTs, aritmética wrapping e parsers seguros
 │   │   ├── msgs.h                    # IDs de mensagens e i18n (pt / en)
@@ -178,25 +166,8 @@ Termprism/
 │       ├── shader_effects.c          # Fórmulas Q16.16 dos shaders (sunset, matrix, pulse, waves, plasma, tunnel...)
 │       ├── shaders.c                 # Tabela dos 31 presets e aplicação em TermprismContext
 │       └── terminal.c                # Termios/VT Windows, nanosleep, SIGINT, ajuda/versão e detect_color_mode()
-├── Termprism_site/                   # Site estático e laboratório WASM (publicado no Firebase Hosting)
-│   ├── index.html                    # Página inicial e visão geral do projeto
-│   ├── galeria.html                  # Suíte de 64 GIFs + galeria ADM com Firebase
-│   ├── simulador.html                # Laboratório interativo em tempo real (shaders, presets e reveal)
-│   ├── arquitetura.html              # Explicação visual da engine Q16.16 e pipeline
-│   ├── instalar.html                 # Guia interativo de instalação por plataforma
-│   ├── 404.html                      # Página de erro 404 customizada
-│   ├── styles.css                    # Folha de estilos principal do site
-│   ├── app.js                        # UI modularizada (navegação, cópia, abas, simulador e ponte WASM)
-│   ├── firebase-config.js            # Configuração pública Firebase do projeto termprism
-│   ├── gallery-app.js                # Módulo ESM da galeria e upload exclusivo ADM
-│   ├── engine.js                     # Fallback puro JS Q16.16 quando termprism.wasm ainda não foi gerado
-│   ├── _headers                      # Cabeçalhos extras para hospedagem compatível
-│   ├── robots.txt                    # Diretivas de indexação para termprism.web.app
-│   ├── sitemap.xml                   # Sitemap XML das páginas públicas
-│   ├── assets/                       # Imagens otimizadas (hero-prism.webp/jpg, studio-craft.webp/jpg, termprism-ico.png)
-│   └── wasm/                         # (Gerado via `make wasm`, não versionado) termprism.js + termprism.wasm
 ├── tests/
-│   ├── integration_test.sh           # Suíte ponta a ponta com 52 testes reais do binário tprism
+│   ├── integration_test.sh           # Suíte ponta a ponta com testes reais do binário tprism
 │   ├── fuzz/
 │   │   └── fuzz_parser.c             # Harness dual (libFuzzer e modo FUZZ_STANDALONE)
 │   └── unit/
@@ -204,7 +175,8 @@ Termprism/
 │       └── test_math.c               # Verificação dos 361 ângulos da LUT de seno e termprism_isqrt64()
 └── tools/
     └── calc.c                        # Conversor interativo decimal <-> Q16.16 para calibração de presets/shaders
-```
+
+> O site, o simulador web e os GIFs ficam no repositório separado **[inrryoff/Termprism-site](https://github.com/inrryoff/Termprism-site)**.
 
 ### Fluxo de Dados Passo a Passo
 
@@ -267,8 +239,8 @@ Esta referência resume o que cada arquivo e suas funções fazem após a modula
 | **`src/core/render_stream.c`** | `run_stream_mode` | `ensure_stream_line_slots`, `stream_commit_line_cb`, `select_stream_threads`, `process_stream_batch`, `flush_preloaded_stream`, `fill_stream_raw_buffer`, `find_stream_decode_end`, `commit_stream_tail_line`, `take_pending_carry`, `alloc_stream_buffers`. |
 | **`src/core/terminal.c`** | `detect_color_mode`, `sleep_us`, `free_content`, `print_version`, `show_help`, `terminal_setup_signals` | `is_stdout_terminal`, `handle_sigint` (restaura cursor `\033[?25h`, autowrap `\033[?7h` e SGR ao receber `Ctrl+C`). |
 | **`src/main_wasm.c`** | `termprism_wasm_init`, `termprism_wasm_free_cache`, `termprism_wasm_get_color`, `termprism_wasm_set_*`, `termprism_apply_colors`, `termprism_wasm_render_html`, `termprism_wasm_render_canvas` | `wasm_ctx_ensure`, `wasm_append_bytes`, `wasm_append_u8_ascii`, `wasm_utf8_cont_ok`, `wasm_decode_utf8_seq_n`, `wasm_decode_utf8_multi`, `wasm_decode_utf8_cp`, `wasm_encode_utf8_cp`, `wasm_set_color`, `wasm_reset_color`, `wasm_put_char`, `wasm_free_content_cache`, `wasm_free_parse_buf`, `wasm_ensure_pool_room`, `wasm_commit_parsed_line`, `wasm_parse_utf8_content`, `wasm_prepare_frame_cache`, `wasm_ensure_render_buffer`, `wasm_step_reveal_progress`, `wasm_emit_rendered_lines`, `wasm_render_internal`. |
-| **`Termprism_site/engine.js`** | `window.TermprismEngine` (`computeShader`, `revealSample`, `renderHtmlFrame`, `renderToElement`) | `fixedMul`, `fastSinFixed`, `distPts`, `cellHash`, `clamp255`, `lerpChan`, `quantizeChannel`, `computeShaderLowMode`, `computeShaderHighMode`, `evalBaseShaderRgb`, `applyShaderOpacity`, `applyShaderPostFx`, `mixRgbTint`, `applyEmberTint`, `applyRevealTint`, `pickRamp`, `revealRainMatrixBlank`, `revealVhsBlank`, `revealBlankOverlay`, `REVEAL_SCHEDULE_FNS`, `REVEAL_ACTIVE_FNS`, `escapeHtml`. |
-| **`Termprism_site/app.js`** | IIFE de inicialização modularizada | `initMobileNav`, `initCopyButtons`, `initStoryTabs`, `initPreTabs`, `initSimulator` (com `applyPreset`, `readControlsToCustom`, `updateCliPreview`, `fitTerminal`, `initWasmBridge`, `renderViaWasm`, `renderNow`, `tick`). |
+| **`Termprism-site/Termprism_site/engine.js`** | `window.TermprismEngine` (`computeShader`, `revealSample`, `renderHtmlFrame`, `renderToElement`) | `fixedMul`, `fastSinFixed`, `distPts`, `cellHash`, `clamp255`, `lerpChan`, `quantizeChannel`, `computeShaderLowMode`, `computeShaderHighMode`, `evalBaseShaderRgb`, `applyShaderOpacity`, `applyShaderPostFx`, `mixRgbTint`, `applyEmberTint`, `applyRevealTint`, `pickRamp`, `revealRainMatrixBlank`, `revealVhsBlank`, `revealBlankOverlay`, `REVEAL_SCHEDULE_FNS`, `REVEAL_ACTIVE_FNS`, `escapeHtml`. |
+| **`Termprism-site/Termprism_site/app.js`** | IIFE de inicialização modularizada | `initMobileNav`, `initCopyButtons`, `initStoryTabs`, `initPreTabs`, `initSimulator` (com `applyPreset`, `readControlsToCustom`, `updateCliPreview`, `fitTerminal`, `initWasmBridge`, `renderViaWasm`, `renderNow`, `tick`). |
 | **`tools/calc.c`** | `main` | Loop interativo no terminal para converter escalares decimais em inteiros Q16.16 e vice-versa. |
 
 ---
@@ -510,14 +482,15 @@ make fuzz
 # Compilar ferramenta auxiliar de conversão Q16.16 (gera tools/calc)
 make calc
 
-# Compilar WebAssembly via emcc e publicar em Termprism_site/wasm/
+# Compilar WebAssembly via emcc em build/ (copia para ../Termprism-site/Termprism_site/wasm/ se existir)
 make wasm
 
 # Cross-compile para todas as plataformas (nativo + WASM + 8 alvos Zig + Android NDK)
 ./build.sh --all
 
 # Testar o site e o simulador WASM localmente (porta 8080)
-python3 -m http.server 8080 --directory Termprism_site
+# No repositório irmão Termprism-site:
+python3 scripts/serve_site.py
 
 # Analisar complexidade ciclomática (meta do repositório: 0 avisos, CCN <= 15)
 lizard .
@@ -538,7 +511,7 @@ Siga exatamente esta sequência para manter CLI, Core, WASM e Testes sincronizad
 3. **`src/core/render_core.c`:** adicione o novo `case` em `compute_shader_high_modes()` (ou `compute_shader_low_modes()`) mantendo `CCN <= 15`.
 4. **`src/headers/shaders.h`:** atualize `#define MAX_ANIM_MODE 16`.
 5. **`src/core/msgs.c`:** atualize o texto de ajuda (`pt` e `en`) listando o novo modo.
-6. **`Termprism_site/engine.js` e `Termprism_site/simulador.html`:** espelhe a fórmula Q16.16 no fallback JS e adicione a opção na UI web.
+6. **`Termprism-site/Termprism_site/engine.js` e `Termprism-site/Termprism_site/simulador.html`:** espelhe a fórmula Q16.16 no fallback JS e adicione a opção na UI web.
 7. **`tests/unit/test_comprehensive.c` e `tests/integration_test.sh`:** adicione casos cobrindo o novo modo e valide com `make test WERROR=1 && make sanitize`.
 
 ### Como Criar e Calibrar um Novo Preset
@@ -553,7 +526,7 @@ Siga exatamente esta sequência para manter CLI, Core, WASM e Testes sincronizad
    - Gradiente de 2 cores (`--c1`/`--c2`): `custom_palette = false`, `use_gradient = true`, preenchendo `(gr, gg, gb)` e `(gr2, gg2, gb2)`.
    - Paleta senoidal contínua de 3 canais: `custom_palette = true`, `use_gradient = false`, preenchendo `(off_r, off_g, off_b)`.
    - Modos com geometria própria centrada (`10..15`) normalmente usam `angle = -65536` (`-1.0`, ângulo desligado) para não sobrepor a forma do shader com rampa linear.
-3. Espelhe o preset em `Termprism_site/app.js` e rode `make test WERROR=1`.
+3. Espelhe o preset em `Termprism-site/Termprism_site/app.js` e rode `make test WERROR=1`.
 
 ---
 

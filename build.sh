@@ -247,8 +247,10 @@ compile_wasm() {
         return 1
     fi
 
-    mkdir -p "Termprism_site/wasm"
-    cp -f "$out_js" "$out_wasm" "Termprism_site/wasm/" 2> "$NULL_DEV" || true
+    if [[ -d "../Termprism-site/Termprism_site" ]]; then
+        mkdir -p "../Termprism-site/Termprism_site/wasm"
+        cp -f "$out_js" "$out_wasm" "../Termprism-site/Termprism_site/wasm/" 2> "$NULL_DEV" || true
+    fi
 
     if ! create_zip "$out_wasm" "$label" "false"; then
         update_build_report "$label" "FALHOU (ZIP)"
