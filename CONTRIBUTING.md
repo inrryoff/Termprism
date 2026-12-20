@@ -60,13 +60,13 @@ Você pode experimentar novas combinações diretamente no CLI ou no [Simulador 
 
 ```bash
 # Testando gradiente customizado no modo onda (-m 4)
-cat banner.txt | tprism -m 4 --c1 "#00ffcc" --c2 "#7b2cbf" -s 1.2 -f 0.8
+cat banner.txt | tprism -m 4 -c1 "#00ffcc" -c2 "#7b2cbf" -s 1.2 -f 0.8
 ```
 
 Ao sugerir um preset via [Feature Request](./.github/ISSUE_TEMPLATE/feature_request.yml), informe:
 - **Nome curto** sem espaços (ex.: `ocean_deep`).
 - **Modo (`-m 0..15`)**, velocidade (`-s`), frequência (`-f`) e ângulo (`-A`).
-- **Cores HEX (`--c1` e `--c2`)** ou paleta desejada.
+- **Cores HEX (`-c1` e `-c2`)** ou paleta desejada.
 
 ## 4. Fluxo de Pull Request e Tags de Automação
 
@@ -106,7 +106,7 @@ O Termprism funciona como uma **engine de renderização procedural 2D para term
    - `RenderPool` divide quadros grandes (`>= 64` linhas no modo buffered, ou lotes de `>= 48` linhas e `>= 2048` chars no modo `-L`, ou qualquer entrada com `-j <N>`) em fatias paralelas (`SliceBuf`) despachadas via `writev()` (POSIX) / `termprism_write_all_fd()` (Windows).
    - O cache `last_r/g/b` omite escapes `\033[38;2;...m` redundantes e converte bytes RGB via `fast_u8_to_ascii()` sem `snprintf`.
 5. **Motor de Revelação (`RevealEngine`) + Ponte WebAssembly:**
-   Os 14 efeitos de revelação (`waves` .. `vhstape`) operam em uma grade `RevealEngine` determinística dirigida por tempo virtual monotônico (`reveal_virtual_ms()`), suportando loop contínuo (`-wr`) e troca aleatória (`-R`), compilada também em `Termprism_site/wasm/` via Emscripten com fallback JS Q16.16 em `Termprism-site/Termprism_site/engine.js`.
+   Os 14 efeitos de revelação (`waves` .. `vhstape`) operam em uma grade `RevealEngine` determinística dirigida por tempo virtual monotônico (`reveal_virtual_ms()`), suportando loop contínuo (`-wr`) e troca aleatória (`-R`), compilada em `build/` (ou caminho customizado via `WASM_OUT_DIR` / `--wasm-dir`) via Emscripten (`src/main_wasm.c`).
 
 ### Estrutura Completa de Arquivos
 
@@ -154,7 +154,7 @@ Termprism/
 │   │   ├── style.h                   # Macros de cores/estilos ANSI usados no CLI de ajuda/erro
 │   │   └── terminal.h                # Content, sleep_us(), TTY, sinais e detecção de ColorMode
 │   └── core/                         # Implementação do motor e do CLI (.c)
-│       ├── cli.c                     # Parser modularizado de argumentos (-m, -s, -f, -j, -q, -e, -wr, --c1/--c2...)
+│       ├── cli.c                     # Parser modularizado de argumentos (-m, -s, -f, -j, -q, -e, -wr, -c1/-c2, --color1/--color2...)
 │       ├── input_loader.c            # Leitura em blocos de 128 KiB, decodificação ASCII/UTF-8 e sanitização de ESC
 │       ├── math_fixed.c              # CORDIC LUT, isqrt64, fast_dist, parsers numéricos/HEX e fase temporal
 │       ├── msgs.c                    # Mensagens localizadas em Português e Inglês + detecção de locale
@@ -175,8 +175,6 @@ Termprism/
 │       └── test_math.c               # Verificação dos 361 ângulos da LUT de seno e termprism_isqrt64()
 └── tools/
     └── calc.c                        # Conversor interativo decimal <-> Q16.16 para calibração de presets/shaders
-
-> O site, o simulador web e os GIFs ficam no repositório separado **[inrryoff/Termprism-site](https://github.com/inrryoff/Termprism-site)**.
 
 ### Fluxo de Dados Passo a Passo
 
@@ -239,8 +237,6 @@ Esta referência resume o que cada arquivo e suas funções fazem após a modula
 | **`src/core/render_stream.c`** | `run_stream_mode` | `ensure_stream_line_slots`, `stream_commit_line_cb`, `select_stream_threads`, `process_stream_batch`, `flush_preloaded_stream`, `fill_stream_raw_buffer`, `find_stream_decode_end`, `commit_stream_tail_line`, `take_pending_carry`, `alloc_stream_buffers`. |
 | **`src/core/terminal.c`** | `detect_color_mode`, `sleep_us`, `free_content`, `print_version`, `show_help`, `terminal_setup_signals` | `is_stdout_terminal`, `handle_sigint` (restaura cursor `\033[?25h`, autowrap `\033[?7h` e SGR ao receber `Ctrl+C`). |
 | **`src/main_wasm.c`** | `termprism_wasm_init`, `termprism_wasm_free_cache`, `termprism_wasm_get_color`, `termprism_wasm_set_*`, `termprism_apply_colors`, `termprism_wasm_render_html`, `termprism_wasm_render_canvas` | `wasm_ctx_ensure`, `wasm_append_bytes`, `wasm_append_u8_ascii`, `wasm_utf8_cont_ok`, `wasm_decode_utf8_seq_n`, `wasm_decode_utf8_multi`, `wasm_decode_utf8_cp`, `wasm_encode_utf8_cp`, `wasm_set_color`, `wasm_reset_color`, `wasm_put_char`, `wasm_free_content_cache`, `wasm_free_parse_buf`, `wasm_ensure_pool_room`, `wasm_commit_parsed_line`, `wasm_parse_utf8_content`, `wasm_prepare_frame_cache`, `wasm_ensure_render_buffer`, `wasm_step_reveal_progress`, `wasm_emit_rendered_lines`, `wasm_render_internal`. |
-| **`Termprism-site/Termprism_site/engine.js`** | `window.TermprismEngine` (`computeShader`, `revealSample`, `renderHtmlFrame`, `renderToElement`) | `fixedMul`, `fastSinFixed`, `distPts`, `cellHash`, `clamp255`, `lerpChan`, `quantizeChannel`, `computeShaderLowMode`, `computeShaderHighMode`, `evalBaseShaderRgb`, `applyShaderOpacity`, `applyShaderPostFx`, `mixRgbTint`, `applyEmberTint`, `applyRevealTint`, `pickRamp`, `revealRainMatrixBlank`, `revealVhsBlank`, `revealBlankOverlay`, `REVEAL_SCHEDULE_FNS`, `REVEAL_ACTIVE_FNS`, `escapeHtml`. |
-| **`Termprism-site/Termprism_site/app.js`** | IIFE de inicialização modularizada | `initMobileNav`, `initCopyButtons`, `initStoryTabs`, `initPreTabs`, `initSimulator` (com `applyPreset`, `readControlsToCustom`, `updateCliPreview`, `fitTerminal`, `initWasmBridge`, `renderViaWasm`, `renderNow`, `tick`). |
 | **`tools/calc.c`** | `main` | Loop interativo no terminal para converter escalares decimais em inteiros Q16.16 e vice-versa. |
 
 ---
@@ -482,7 +478,7 @@ make fuzz
 # Compilar ferramenta auxiliar de conversão Q16.16 (gera tools/calc)
 make calc
 
-# Compilar WebAssembly via emcc em build/ (copia para ../Termprism-site/Termprism_site/wasm/ se existir)
+# Compilar WebAssembly via emcc em build/ (ou use WASM_OUT_DIR=<pasta> / ./build.sh --wasm-dir <pasta>)
 make wasm
 
 # Cross-compile para todas as plataformas (nativo + WASM + 8 alvos Zig + Android NDK)
@@ -511,7 +507,6 @@ Siga exatamente esta sequência para manter CLI, Core, WASM e Testes sincronizad
 3. **`src/core/render_core.c`:** adicione o novo `case` em `compute_shader_high_modes()` (ou `compute_shader_low_modes()`) mantendo `CCN <= 15`.
 4. **`src/headers/shaders.h`:** atualize `#define MAX_ANIM_MODE 16`.
 5. **`src/core/msgs.c`:** atualize o texto de ajuda (`pt` e `en`) listando o novo modo.
-6. **`Termprism-site/Termprism_site/engine.js` e `Termprism-site/Termprism_site/simulador.html`:** espelhe a fórmula Q16.16 no fallback JS e adicione a opção na UI web.
 7. **`tests/unit/test_comprehensive.c` e `tests/integration_test.sh`:** adicione casos cobrindo o novo modo e valide com `make test WERROR=1 && make sanitize`.
 
 ### Como Criar e Calibrar um Novo Preset
@@ -523,10 +518,10 @@ Siga exatamente esta sequência para manter CLI, Core, WASM e Testes sincronizad
    ```
    Converta valores legíveis (`0.25`, `0.8`, `45.0`) para os inteiros exatos Q16.16 esperados pelo core.
 2. Em `src/core/shaders.c`, adicione uma entrada na tabela `presets[]`:
-   - Gradiente de 2 cores (`--c1`/`--c2`): `custom_palette = false`, `use_gradient = true`, preenchendo `(gr, gg, gb)` e `(gr2, gg2, gb2)`.
+   - Gradiente de 2 cores (`-c1`/`-c2`): `custom_palette = false`, `use_gradient = true`, preenchendo `(gr, gg, gb)` e `(gr2, gg2, gb2)`.
    - Paleta senoidal contínua de 3 canais: `custom_palette = true`, `use_gradient = false`, preenchendo `(off_r, off_g, off_b)`.
    - Modos com geometria própria centrada (`10..15`) normalmente usam `angle = -65536` (`-1.0`, ângulo desligado) para não sobrepor a forma do shader com rampa linear.
-3. Espelhe o preset em `Termprism-site/Termprism_site/app.js` e rode `make test WERROR=1`.
+3. Rode `make test WERROR=1` para validar o preset.
 
 ---
 
