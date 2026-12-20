@@ -2,39 +2,6 @@
 
 Todas as funcionalidades e melhorias do **NeonX** (versão C, multiplataforma) estão documentadas abaixo.
 
-# [3.0.7-STABLE] – 2026
-
-> Comparação base: `v3.0.6..v3.0.7`
-
-### Adicionado
-
-- **GitHub Actions / Workflows:** Implementada a integração com GitHub App para automação de commits e Pull Requests, permitindo que o bot utilize tokens dinâmicos e identidades personalizáveis (`BOT_NAME`, `BOT_EMAIL`).
-- **GitHub Actions / Workflows:** Adicionado suporte a novas tags de controle em mensagens de commit: `[force bot]` para forçar a execução da automação e `[skip tests]` para pular a etapa de validação.
-- **Financiamento:** Criado o arquivo `.github/FUNDING.yml` para centralizar as opções de patrocínio do projeto.
-
-### Otimizado
-
-- **Build / Scripts:** O script `build.sh` e o `Makefile` foram atualizados para melhorar a eficiência do processo de compilação e gerenciamento de dependências.
-- **CI/CD:** Refatoração dos workflows de `beta-release.yml` e `release.yml` para suportar a criação automática de Pull Requests via `peter-evans/create-pull-request`, substituindo o push direto na branch principal.
-
-### Corrigido
-
-- **CLI / Documentação:** Ajustada a sintaxe de comandos no `CONTRIBUTING.md`, corrigindo as flags de cores de `--c1`/`--c2` para `-c1`/`-c2` de acordo com a implementação real da engine.
-- **CI/CD:** Corrigida a lógica de detecção de mensagens de commit para evitar execuções redundantes do bot em releases oficiais.
-- **Sistema de Arquivos:** Corrigidos links simbólicos (symlinks) que apontavam incorretamente para diretórios em vez de arquivos específicos.
-
-### Alterado
-
-- **Arquitetura do Projeto:** O site oficial foi desacoplado do repositório principal da engine. Toda a estrutura web (HTML, CSS, JS, Firebase e scripts Python de build do site) foi movida para o repositório dedicado `Termprism-site`.
-- **Documentação:** O `README.md` foi simplificado, removendo detalhes técnicos da estrutura interna do projeto que agora residem na documentação do novo repositório do site.
-- **Identidade Visual:** Atualização de mensagens de saída no código (ex: alteração de 'Hello' para 'Goodbye' em logs de depuração).
-
-### Removido
-
-- **Componente Web:** Exclusão completa do diretório `Termprism_site/`, incluindo a engine em WebAssembly, simulador, galeria e estilos CSS.
-- **Infraestrutura de Hosting:** Removidos os arquivos de configuração do Firebase (`.firebaserc`, `firebase.json`) e o workflow de deploy `firebase-hosting.yml`.
-- **MD_to_html:** Removida a ferramenta interna de conversão de Markdown para HTML e seus layouts associados.
-
 # [3.0.7-beta.34] – 2026
 
 > Comparação base: `v3.0.6..v3.0.7-beta.34`

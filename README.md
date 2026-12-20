@@ -2,7 +2,7 @@
      NeonX — Colorizador de Terminal Profissional
      Termprism — Colorizador de Terminal Profissional
      Termprism — Terminal Shader Engine
-     README v3.0.7-STABLE
+     README v3.0.6-STABLE
      ──────────────────────────────────────────────── -->
 
 <div align="center">
@@ -13,7 +13,7 @@
 
 **Engine procedural de shaders para terminal em C puro — 60–360 FPS, Zero FPU (Q16.16), Multithread e WebAssembly.**
 
-[![Versão](https://img.shields.io/badge/version-3.0.7--STABLE-blue?style=flat-square)](https://github.com/inrryoff/Termprism/releases)
+[![Versão](https://img.shields.io/badge/version-3.0.6--STABLE-blue?style=flat-square)](https://github.com/inrryoff/Termprism/releases)
 [![Galeria de GIFs](https://img.shields.io/badge/Galeria-GIFs_%26_M%C3%ADdia-00e5b0?style=flat-square&logo=firebase&logoColor=04120e)](https://termprism.web.app/galeria.html)
 [![Demonstração Web](https://img.shields.io/badge/Termprism_Web-Demo%20%7C%20Wiki%20%7C%20Web%20%7C%20Simulador-0a0a0f?style=flat-square&logo=webassembly&logoColor=00ffcc)](https://termprism.web.app/simulador.html)
 [![Plataformas](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Android%20%7C%20Windows%20%7C%20WASM-brightgreen?style=flat-square)](#-instalação-oficial-pré-compilada)
@@ -235,14 +235,14 @@ Todos os 61 GIFs abaixo foram renderizados quadro a quadro diretamente pelo moto
 
 ---
 
-## 🆕 Novidades da v3.0.7-STABLE
+## 🆕 Novidades da v3.0.6-STABLE
 
-- **Arquitetura desacoplada** — migração completa da estrutura web e do site oficial para um repositório dedicado, otimizando o foco na engine.
-- **Automação de CI/CD** — novos workflows com suporte a GitHub App, tokens dinâmicos e tags de controle como `[force bot]` e `[skip tests]`.
-- **Refatoração de Releases** — implementação de Pull Requests automáticos para lançamentos e melhoria na lógica de detecção de commits.
-- **Correções na CLI** — ajuste na sintaxe de flags de cores no manual de contribuição e correção de links simbólicos no sistema de arquivos.
-- **Otimização de Build** — atualizações no `Makefile` e `build.sh` para maior eficiência na compilação e gestão de dependências.
-- **Documentação e Financiamento** — simplificação do README principal e introdução de novos canais de patrocínio via `FUNDING.yml`.
+- **Site estático e URLs limpas** — Novo pipeline de build em Python (`build_site.py` e `serve_site.py`) que transpila Markdown em HTML estático, com suporte a rotas sem `.html`.
+- **Performance, assets e segurança** — Centralização de mídia em subdomínio dedicado, novos visuais em WebP, políticas de cache otimizadas e `Content-Security-Policy` refinada.
+- **Galeria mais leve sem Firebase** — Remoção das dependências e regras do Firestore/Storage, tornando a galeria totalmente estática e desacoplada de backend.
+- **UI, UX e acessibilidade** — Redesenho de cabeçalho e rodapé, melhorias no menu móvel e botões de cópia de código, além de ajustes semânticos em todo o site.
+- **Documentação e suporte a IA** — Adição do Guia do Site, criação do `llms.txt` para assistentes de IA e atualização do `CONTRIBUTING.md` e `README.md`.
+- **Automação e fluxos no GitHub** — Suporte a GitHub Apps nos workflows de CI/CD, novas tags de controle de release, patrocínio (`FUNDING.yml`) e ajustes nos templates de issues.
 
 ---
 
@@ -269,6 +269,33 @@ cd Termprism
 ```
 
 ---
+
+
+## 🗂️ Estrutura do Projeto
+
+```text
+Termprism/
+├── banner.txt                    # Banner ASCII usado em demos e testes de integração
+├── build.sh                      # Script interativo e de CI (--test, --native, --wasm, --zig-all, --android)
+├── Makefile                      # Alvos native, release, test, sanitize, fuzz, calc, wasm, zig e android
+├── CHANGELOG.md                  # Histórico técnico das versões publicadas
+├── CONTRIBUTING.md               # Guia de contribuição, arquitetura interna e API C
+├── LICENSE                       # Licença GPLv3
+├── scripts/
+│   ├── resolve_version.sh        # Cálculo SemVer a partir do histórico Git
+│   └── update_readme_release.py  # Atualização automatizada de notas e versão
+├── src/
+│   ├── main.c                    # Entrypoint do CLI nativo (tprism)
+│   ├── main_wasm.c               # Ponte WebAssembly (Emscripten)
+│   ├── headers/                  # Cabeçalhos públicos e internos (.h)
+│   └── core/                     # Motor Q16.16, shaders, reveal, RenderPool e CLI (.c)
+├── tests/
+│   ├── integration_test.sh       # Suíte ponta a ponta do binário tprism
+│   ├── fuzz/fuzz_parser.c        # Harness de fuzzing (libFuzzer / standalone)
+│   └── unit/                     # Testes unitários (math + core + CLI)
+└── tools/
+    └── calc.c                    # Conversor decimal ↔ Q16.16
+```
 
 ## 📦 Instalação já compilada (oficial)
 Escolha sua plataforma abaixo ou use o [Guia Interativo de Instalação](https://termprism.web.app/instalar.html) para baixar os pacotes verificados de [Releases](https://github.com/inrryoff/Termprism/releases/latest):
