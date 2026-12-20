@@ -63,15 +63,87 @@ if [[ -z "$CC_BIN" ]]; then
     fi
 fi
 
+WASM_DEFAULT_DIR="build"
+WASM_OUT_DIR="${WASM_OUT_DIR:-${WASM_DIR:-$WASM_DEFAULT_DIR}}"
+EMCC_BIN="${EMCC:-emcc}"
+
+show_cli_help() {
+    cat <<EOF
+Uso: ./build.sh [opções]
+
+Opções:
+  --native                 Compila apenas o binário nativo
+  --wasm [caminho]         Compila WebAssembly (padrão: build/)
+  --wasm-dir <caminho>     Envia .js e .wasm para outro dir (ex.: ../Termprism-site/Termprism_site/wasm; cria a pasta automaticamente)
+  --zig-all                Cross-compila todas as plataformas via Zig
+  --android                Cross-compila binários Android/Termux via NDK
+  --all                    Compila nativo, WASM, Zig e Android
+  --test                   Executa testes unitários, fuzz smoke e integração
+  --release                Usa versão estável para release
+  --beta                   Usa sufixo beta para versão
+  -h, --help               Mostra esta ajuda
+
+Variáveis de ambiente:
+  WASM_OUT_DIR             Diretório de saída do WASM (padrão: $WASM_DEFAULT_DIR)
+EOF
+}
+
 BUILD_RELEASE="${RELEASE:-0}"
 BUILD_BETA="${BETA:-0}"
-for _arg in "$@"; do
-    if [[ "$_arg" == "--release" ]]; then
-        BUILD_RELEASE="1"
-    elif [[ "$_arg" == "--beta" ]]; then
-        BUILD_BETA="1"
-    fi
+_args=("$@")
+_i=0
+while [[ $_i -lt ${#_args[@]} ]]; do
+    _arg="${_args[$_i]}"
+    case "$_arg" in
+        -h|--help)
+            show_cli_help
+            exit 0
+            ;;
+        --release)
+            BUILD_RELEASE="1"
+            ;;
+        --beta)
+            BUILD_BETA="1"
+            ;;
+        --wasm-dir=*)
+            WASM_OUT_DIR="${_arg#--wasm-dir=}"
+            if [[ -z "$WASM_OUT_DIR" ]]; then
+                print_error "Informe um caminho válido após --wasm-dir="
+                exit 1
+            fi
+            ;;
+        --wasm-dir)
+            _next_idx=$((_i + 1))
+            if [[ $_next_idx -ge ${#_args[@]} || -z "${_args[$_next_idx]}" || "${_args[$_next_idx]}" == -* ]]; then
+                print_error "Informe o diretório de saída após --wasm-dir (ex.: --wasm-dir Termprism_site/wasm)"
+                exit 1
+            fi
+            WASM_OUT_DIR="${_args[$_next_idx]}"
+            _i=$_next_idx
+            ;;
+        --wasm=*)
+            WASM_OUT_DIR="${_arg#--wasm=}"
+            if [[ -z "$WASM_OUT_DIR" ]]; then
+                print_error "Informe um caminho válido após --wasm="
+                exit 1
+            fi
+            ;;
+        --wasm)
+            _next_idx=$((_i + 1))
+            if [[ $_next_idx -lt ${#_args[@]} && -n "${_args[$_next_idx]}" && "${_args[$_next_idx]}" != -* ]]; then
+                WASM_OUT_DIR="${_args[$_next_idx]}"
+                _i=$_next_idx
+            fi
+            ;;
+    esac
+    _i=$((_i + 1))
 done
+if [[ "$WASM_OUT_DIR" != "/" ]]; then
+    WASM_OUT_DIR="${WASM_OUT_DIR%/}"
+fi
+if [[ -z "$WASM_OUT_DIR" ]]; then
+    WASM_OUT_DIR="$WASM_DEFAULT_DIR"
+fi
 
 if [[ -z "${VERSION:-}" ]]; then
     if [[ "$BUILD_RELEASE" == "1" ]]; then
@@ -159,7 +231,14 @@ create_zip() {
     local label="$2"
     local is_windows="$3"
 
-    if ! command -v zip &> "$NULL_DEV"; then return 1; fi
+    local zip_tool=""
+    if command -v zip &> "$NULL_DEV"; then
+        zip_tool="zip"
+    elif command -v python3 &> "$NULL_DEV"; then
+        zip_tool="python3"
+    else
+        return 1
+    fi
 
     local zip_name="${PROJECT_NAME}_${label}.zip"
     local tmp_dir=$(create_temp_dir)
@@ -168,13 +247,24 @@ create_zip() {
         local base_path="${binary_path%.wasm}"
         cp "$binary_path" "$tmp_dir/" || { rm -rf "$tmp_dir"; return 1; }
         [[ -f "${base_path}.js" ]] && cp "${base_path}.js" "$tmp_dir/"
-        (cd "$tmp_dir" && zip -q "$zip_name" *) || { rm -rf "$tmp_dir"; return 1; }
     else
         local internal_bin_name="$BIN_NAME"
         [[ "$is_windows" == "true" ]] && internal_bin_name="${BIN_NAME}.exe"
         cp "$binary_path" "$tmp_dir/$internal_bin_name" || { rm -rf "$tmp_dir"; return 1; }
         chmod +x "$tmp_dir/$internal_bin_name" 2> "$NULL_DEV" || true
+    fi
+
+    if [[ "$zip_tool" == "zip" ]]; then
         (cd "$tmp_dir" && zip -q "$zip_name" *) || { rm -rf "$tmp_dir"; return 1; }
+    else
+        (cd "$tmp_dir" && python3 -c '
+import os, sys, zipfile
+zname = sys.argv[1]
+with zipfile.ZipFile(zname, "w", zipfile.ZIP_DEFLATED) as zf:
+    for fname in sorted(os.listdir(".")):
+        if fname != zname and os.path.isfile(fname):
+            zf.write(fname, fname)
+' "$zip_name") || { rm -rf "$tmp_dir"; return 1; }
     fi
 
     mv "$tmp_dir/$zip_name" "$ZIP_DIR/" || { rm -rf "$tmp_dir"; return 1; }
@@ -193,21 +283,33 @@ validate_native_binary() {
 
 compile_wasm() {
     local label="wasm"
-    echo -e "${YELLOW}--------------------------------------------------${NC}"
-    print_info "Iniciando build: WebAssembly ($label)"
+    local wasm_dir="${WASM_OUT_DIR:-$OUTPUT_DIR}"
+    if [[ "$wasm_dir" != "/" ]]; then
+        wasm_dir="${wasm_dir%/}"
+    fi
+    [[ -z "$wasm_dir" ]] && wasm_dir="$WASM_DEFAULT_DIR"
 
-    if ! command -v emcc &> "$NULL_DEV"; then
+    echo -e "${YELLOW}--------------------------------------------------${NC}"
+    print_info "Iniciando build: WebAssembly ($label) -> $wasm_dir"
+
+    if ! command -v "$EMCC_BIN" &> "$NULL_DEV"; then
         export PATH="$PATH:/data/data/com.termux/files/usr/opt/emscripten"
     fi
 
-    if ! command -v emcc &> "$NULL_DEV"; then
+    if ! command -v "$EMCC_BIN" &> "$NULL_DEV"; then
         update_build_report "$label" "FALHOU (SEM EMCC)"
         return 1
     fi
 
-    local out_js="$OUTPUT_DIR/${PROJECT_NAME}.js"
-    local out_wasm="$OUTPUT_DIR/${PROJECT_NAME}.wasm"
-    emcc -O2 -s WASM=1 \
+    if ! mkdir -p "$wasm_dir"; then
+        print_error "Falha ao criar o diretório WASM: $wasm_dir"
+        update_build_report "$label" "FALHOU (DIR)"
+        return 1
+    fi
+
+    local out_js="$wasm_dir/${PROJECT_NAME}.js"
+    local out_wasm="$wasm_dir/${PROJECT_NAME}.wasm"
+    "$EMCC_BIN" -O2 -s WASM=1 \
       -s EXPORTED_FUNCTIONS='[
         "_termprism_wasm_init",
         "_termprism_wasm_free_cache",
@@ -242,14 +344,9 @@ compile_wasm() {
       src/main_wasm.c \
       -o "$out_js"
 
-    if [[ $? -ne 0 || ! -f "$out_js" ]]; then
+    if [[ $? -ne 0 || ! -f "$out_js" || ! -f "$out_wasm" ]]; then
         update_build_report "$label" "FALHOU"
         return 1
-    fi
-
-    if [[ -d "../Termprism-site/Termprism_site" ]]; then
-        mkdir -p "../Termprism-site/Termprism_site/wasm"
-        cp -f "$out_js" "$out_wasm" "../Termprism-site/Termprism_site/wasm/" 2> "$NULL_DEV" || true
     fi
 
     if ! create_zip "$out_wasm" "$label" "false"; then
@@ -257,7 +354,7 @@ compile_wasm() {
         return 1
     fi
     update_build_report "$label" "SUCESSO"
-    print_success "Build $label concluída!"
+    print_success "Build $label concluída em $wasm_dir/ (${PROJECT_NAME}.js e ${PROJECT_NAME}.wasm)!"
 }
 
 find_android_ndk() {
@@ -638,7 +735,19 @@ if [[ $# -gt 0 ]]; then
                 CLI_ACTION=1
                 compile_tool "native" "$BIN_NAME" "native" "true" || CLI_FAIL=1
                 ;;
+            --wasm-dir=*)
+                ;;
+            --wasm-dir)
+                shift
+                ;;
+            --wasm=*)
+                CLI_ACTION=1
+                compile_wasm || CLI_FAIL=1
+                ;;
             --wasm)
+                if [[ $# -gt 1 && -n "$2" && "$2" != -* ]]; then
+                    shift
+                fi
                 CLI_ACTION=1
                 compile_wasm || CLI_FAIL=1
                 ;;
