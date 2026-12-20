@@ -270,33 +270,6 @@ cd Termprism
 
 ---
 
-
-## 🗂️ Estrutura do Projeto
-
-```text
-Termprism/
-├── banner.txt                    # Banner ASCII usado em demos e testes de integração
-├── build.sh                      # Script interativo e de CI (--test, --native, --wasm, --zig-all, --android)
-├── Makefile                      # Alvos native, release, test, sanitize, fuzz, calc, wasm, zig e android
-├── CHANGELOG.md                  # Histórico técnico das versões publicadas
-├── CONTRIBUTING.md               # Guia de contribuição, arquitetura interna e API C
-├── LICENSE                       # Licença GPLv3
-├── scripts/
-│   ├── resolve_version.sh        # Cálculo SemVer a partir do histórico Git
-│   └── update_readme_release.py  # Atualização automatizada de notas e versão
-├── src/
-│   ├── main.c                    # Entrypoint do CLI nativo (tprism)
-│   ├── main_wasm.c               # Ponte WebAssembly (Emscripten)
-│   ├── headers/                  # Cabeçalhos públicos e internos (.h)
-│   └── core/                     # Motor Q16.16, shaders, reveal, RenderPool e CLI (.c)
-├── tests/
-│   ├── integration_test.sh       # Suíte ponta a ponta do binário tprism
-│   ├── fuzz/fuzz_parser.c        # Harness de fuzzing (libFuzzer / standalone)
-│   └── unit/                     # Testes unitários (math + core + CLI)
-└── tools/
-    └── calc.c                    # Conversor decimal ↔ Q16.16
-```
-
 ## 📦 Instalação já compilada (oficial)
 Escolha sua plataforma abaixo ou use o [Guia Interativo de Instalação](https://termprism.web.app/instalar.html) para baixar os pacotes verificados de [Releases](https://github.com/inrryoff/Termprism/releases/latest):
 
