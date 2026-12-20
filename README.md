@@ -2,7 +2,7 @@
      NeonX — Colorizador de Terminal Profissional
      Termprism — Colorizador de Terminal Profissional
      Termprism — Terminal Shader Engine
-     README v3.0.6-STABLE
+     README v3.0.7-STABLE
      ──────────────────────────────────────────────── -->
 
 <div align="center">
@@ -13,7 +13,7 @@
 
 **Engine procedural de shaders para terminal em C puro — 60–360 FPS, Zero FPU (Q16.16), Multithread e WebAssembly.**
 
-[![Versão](https://img.shields.io/badge/version-3.0.6--STABLE-blue?style=flat-square)](https://github.com/inrryoff/Termprism/releases)
+[![Versão](https://img.shields.io/badge/version-3.0.7--STABLE-blue?style=flat-square)](https://github.com/inrryoff/Termprism/releases)
 [![Galeria de GIFs](https://img.shields.io/badge/Galeria-GIFs_%26_M%C3%ADdia-00e5b0?style=flat-square&logo=firebase&logoColor=04120e)](https://termprism.web.app/galeria.html)
 [![Demonstração Web](https://img.shields.io/badge/Termprism_Web-Demo%20%7C%20Wiki%20%7C%20Web%20%7C%20Simulador-0a0a0f?style=flat-square&logo=webassembly&logoColor=00ffcc)](https://termprism.web.app/simulador.html)
 [![Plataformas](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Android%20%7C%20Windows%20%7C%20WASM-brightgreen?style=flat-square)](#-instalação-oficial-pré-compilada)
@@ -235,14 +235,14 @@ Todos os 61 GIFs abaixo foram renderizados quadro a quadro diretamente pelo moto
 
 ---
 
-## 🆕 Novidades da v3.0.6-STABLE
+## 🆕 Novidades da v3.0.7-STABLE
 
-- **Site estático e URLs limpas** — Novo pipeline de build em Python (`build_site.py` e `serve_site.py`) que transpila Markdown em HTML estático, com suporte a rotas sem `.html`.
-- **Performance, assets e segurança** — Centralização de mídia em subdomínio dedicado, novos visuais em WebP, políticas de cache otimizadas e `Content-Security-Policy` refinada.
-- **Galeria mais leve sem Firebase** — Remoção das dependências e regras do Firestore/Storage, tornando a galeria totalmente estática e desacoplada de backend.
-- **UI, UX e acessibilidade** — Redesenho de cabeçalho e rodapé, melhorias no menu móvel e botões de cópia de código, além de ajustes semânticos em todo o site.
-- **Documentação e suporte a IA** — Adição do Guia do Site, criação do `llms.txt` para assistentes de IA e atualização do `CONTRIBUTING.md` e `README.md`.
-- **Automação e fluxos no GitHub** — Suporte a GitHub Apps nos workflows de CI/CD, novas tags de controle de release, patrocínio (`FUNDING.yml`) e ajustes nos templates de issues.
+- **Arquitetura desacoplada** — migração completa da estrutura web e do site oficial para um repositório dedicado, otimizando o foco na engine.
+- **Automação de CI/CD** — novos workflows com suporte a GitHub App, tokens dinâmicos e tags de controle como `[force bot]` e `[skip tests]`.
+- **Refatoração de Releases** — implementação de Pull Requests automáticos para lançamentos e melhoria na lógica de detecção de commits.
+- **Correções na CLI** — ajuste na sintaxe de flags de cores no manual de contribuição e correção de links simbólicos no sistema de arquivos.
+- **Otimização de Build** — atualizações no `Makefile` e `build.sh` para maior eficiência na compilação e gestão de dependências.
+- **Documentação e Financiamento** — simplificação do README principal e introdução de novos canais de patrocínio via `FUNDING.yml`.
 
 ---
 
